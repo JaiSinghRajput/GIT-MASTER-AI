@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AnalysisJob {
+  id          String   @id @default(cuid())
+  repoUrl     String
+  repoOwner   String?
+  repoName    String?
+  status      JobStatus @default(PENDING)
+  progress    Int      @default(0)
+  currentStep String?
+  
+  result      Json?
+  error       String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completedAt DateTime?
+  
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum JobStatus {
+  PENDING
+  FETCHING
+  ANALYZING
+  GENERATING
+  COMPLETED
+  FAILED
+}
